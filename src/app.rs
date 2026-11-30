@@ -256,7 +256,14 @@ impl eframe::App for RufusApp {
                         .unwrap_or_default();
                     ui.label(
                         egui::RichText::new(format!(
-                            "Detected: {kind_str} | UEFI: {} | BIOS: {}{}",
+                            "Detected: {kind_str} ({})",
+                            format_bytes(info.size_bytes)
+                        ))
+                        .small(),
+                    );
+                    ui.label(
+                        egui::RichText::new(format!(
+                            "UEFI: {} | BIOS: {}{}",
                             if info.has_efi { "Yes" } else { "No" },
                             if info.has_bios { "Yes" } else { "No" },
                             wim_note
@@ -326,10 +333,11 @@ impl eframe::App for RufusApp {
             ui.label(egui::RichText::new("Status Log").strong());
             egui::ScrollArea::vertical()
                 .max_height(180.0)
+                .auto_shrink([false, false])
                 .stick_to_bottom(true)
                 .show(ui, |ui| {
                     for line in &self.logs {
-                        ui.label(egui::RichText::new(line).monospace().small());
+                        ui.add(egui::Label::new(egui::RichText::new(line).monospace().small()).wrap());
                     }
                 });
         });
